@@ -100,7 +100,7 @@ function start(){
     try{ stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
     catch(e){ go.disabled=false; err.textContent="اسمح للصفحة باستخدام الميكروفون. لو فاتحها من داخل واتساب، افتحها في Chrome أو Safari."; return; }
     try{ await send({type:"start"}); next(); }
-    catch(e){ go.disabled=false; err.textContent="تعذر الاتصال. راجع الإنترنت وحاول مرة أخرى."; }
+       catch(e){ go.disabled=false; err.textContent="تعذر الاتصال. [" + e.name + ": " + e.message + "]"; }
   });
   show(el("h2","أهلًا بيك. هنسألك أسئلة واحد واحد، وترد عليها بصوتك بالعربي أو بأي لغة تريحك."),
        el("p","المدة حوالي 10 إلى 15 دقيقة. اقعد في مكان هادي. أقصى مدة لكل إجابة 3 دقائق، وتقدر تعيد التسجيل قبل الإرسال.","small"),
