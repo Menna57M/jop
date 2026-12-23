@@ -32,33 +32,31 @@ const MAX_SECONDS = 180;
 // when = شرط ظهور السؤال
 const yes = id => a => a[id] === "نعم";
 const col = yes("has_col");
-const noCol = a => a.has_col === "لا";
-const bank = a => col(a) && a.bank === "بنكي";
-const field = a => col(a) && (a.role === "ميداني" || a.role === "الاثنين");
-const phone = a => col(a) && (a.role === "تليفون" || a.role === "الاثنين");
+const visited = a => col(a) && a.field_exp === "نعم";
 const Q = [
- {id:"address",  t:"ساكن في أي منطقة؟"},
- {id:"edu",      t:"إيه مؤهلك الدراسي وسنة التخرج؟"},
- {id:"working",  t:"هل بتشتغل حاليًا؟ وفين؟"},
- {id:"start",    t:"تقدر تبدأ الشغل إمتى؟"},
  {id:"has_col",  t:"هل عندك خبرة سابقة في التحصيل؟", c:["نعم","لا"]},
- {id:"companies",t:"اشتغلت في شركات إيه، ومدة كل شركة، وكانت مسؤولياتك إيه؟", when:col},
- {id:"target",   t:"كان عليك Target؟ متوسطه كام في الشهر، وكنت بتحققه؟", when:col},
- {id:"role",     t:"شغلك في التحصيل كان ميداني ولا تليفون ولا الاثنين؟", c:["ميداني","تليفون","الاثنين"], when:col},
- {id:"bank",     t:"خبرتك كانت تحصيل بنكي ولا تمويل ولا مجال تاني؟", c:["بنكي","تمويل","مجال آخر"], when:col},
- {id:"banks",    t:"اشتغلت على محافظ أي بنوك؟ ومدة كل بنك؟ وكنت مع البنك مباشرة ولا من خلال شركة Outsourcing؟ اذكر اسمها.", when:bank},
- {id:"segment",  t:"المحفظة كانت أفراد Retail ولا مشروعات SMEs / Corporate؟", c:["أفراد","مشروعات","الاثنين"], when:bank},
- {id:"products", t:"حصّلت أنهي منتجات بالضبط على كل بنك؟ (قروض شخصية، كروت ائتمان، سيارات، تمويل مشروعات...)", when:bank},
- {id:"portfolio",t:"اشتغلت على محافظ Active ولا Write-Off؟", c:["Active","Write-Off","الاثنين","مش متأكد"], when:col},
- {id:"diff",     t:"من خبرتك، إيه الفرق بين Active و Write-Off؟ وإيه نوع الحالات اللي كنت بتتعامل معاها؟", when:col},
- {id:"plan",     t:"إزاي كنت بتحدد العملاء اللي هتزورهم وتخطط خط السير؟ وكام زيارة في اليوم؟", when:field},
- {id:"absent",   t:"تعمل إيه لو ما لقيتش العميل في العنوان؟ وإزاي بتسجل نتيجة الزيارة؟", when:field},
- {id:"calls",    t:"كنت بتعمل كام مكالمة في اليوم؟ وإزاي بتتابع الوعد بالسداد PTP؟", when:phone},
- {id:"angry",    t:"إزاي تتعامل مع عميل غضبان ورافض يدفع؟", when:col},
- {id:"related",  t:"هل اشتغلت قبل كده في خدمة العملاء أو المبيعات أو التمويل؟ احكيلنا.", when:noCol},
- {id:"willing",  t:"ليه عايز تشتغل في التحصيل؟ وإزاي هتتعامل مع عميل متأخر في السداد؟", when:noCol},
- {id:"can_visit",t:"هل تقدر تعمل زيارات ميدانية وتتنقل بين المناطق؟", c:["نعم","لا"]},
- {id:"scenario", t:"عندك مجموعة عملاء متأخرين: بعضهم مش بيرد، وبعضهم رافض يدفع، وبعضهم مش موجود في العنوان. هتتعامل إزاي؟"}
+ {id:"years",    t:"عندك خبرة تحصيل كام سنة؟", when:col},
+ {id:"companies",t:"اشتغلت في شركات إيه؟", when:col},
+ {id:"banks",    t:"اشتغلت مع أنهي بنوك؟", when:col},
+ {id:"portfolio",t:"اشتغلت Active ولا Written Off؟", c:["Active","Written Off","الاثنين"], when:col},
+ {id:"products", t:"اشتغلت على أنهي Products؟", when:col},
+ {id:"average",  t:"متوسط تحصيلك الشهري كان كام؟", when:col},
+ {id:"cases",    t:"كنت مسؤول عن كام Case يومياً؟", when:col},
+ {id:"target",   t:"كان الـ Target بتاعك كام؟", when:col},
+ {id:"achieve",  t:"كنت بتحقق كام % من الـ Target؟", when:col},
+ {id:"angry",    t:"إزاي بتتعامل مع عميل رافض السداد؟"},
+ {id:"promise",  t:"لو العميل وعدك ومادفعش، هتعمل إيه؟", when:col},
+ {id:"hardest",  t:"إيه أصعب حالة تحصيل قابلتك؟", when:col},
+ {id:"field_exp",t:"عندك خبرة Field Visits؟", c:["نعم","لا"], when:col},
+ {id:"visits",   t:"بتعمل كام زيارة في اليوم؟", when:visited},
+ {id:"areas",    t:"بتغطي أنهي مناطق؟", when:visited},
+ {id:"absent",   t:"إيه خطواتك لو العميل مش موجود؟", when:col},
+ {id:"verify",   t:"إزاي بتتأكد من صحة عنوان العميل؟", when:col},
+ {id:"report",   t:"بتكتب تقرير الزيارة إزاي؟", when:visited},
+ {id:"address",  t:"ساكن فين؟"},
+ {id:"can_visit",t:"عندك استعداد للتحرك الميداني يومياً؟", c:["نعم","لا"]},
+ {id:"transport",t:"عندك وسيلة مواصلات؟", c:["نعم","لا"]},
+ {id:"start",    t:"متاح تبدأ إمتى؟"}
 ];
 
 const box = document.getElementById("box");
@@ -100,10 +98,10 @@ function start(){
     try{ stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
     catch(e){ go.disabled=false; err.textContent="اسمح للصفحة باستخدام الميكروفون. لو فاتحها من داخل واتساب، افتحها في Chrome أو Safari."; return; }
     try{ await send({type:"start"}); next(); }
-       catch(e){ go.disabled=false; err.textContent="تعذر الاتصال. [" + e.name + ": " + e.message + "]"; }
+    catch(e){ go.disabled=false; err.textContent = e.message==="duplicate" ? "الرقم أو الاسم ده متسجل قبل كده. طلبك وصل للموارد البشرية ومحتاج موافقتهم." : "تعذر الاتصال. [" + e.name + ": " + e.message + "]"; }
   });
   show(el("h2","أهلًا بيك. هنسألك أسئلة واحد واحد، وترد عليها بصوتك بالعربي أو بأي لغة تريحك."),
-       el("p","المدة حوالي 10 إلى 15 دقيقة. اقعد في مكان هادي. أقصى مدة لكل إجابة 3 دقائق، وتقدر تعيد التسجيل قبل الإرسال.","small"),
+       el("p","المدة حوالي 15 إلى 20 دقيقة. اقعد في مكان هادي. أقصى مدة لكل إجابة 3 دقائق، وتقدر تعيد التسجيل قبل الإرسال.","small"),
        name, mob, gov, salary, label, err, go);
 }
 
